@@ -27,14 +27,14 @@ def pick_next_item(current_item, item_list):
 def encode_pil_image(pil_image):
     # Create an in-memory binary stream
     image_stream = BytesIO()
-    
+
     # Save the PIL image to the binary stream in JPEG format (you can change the format if needed)
     pil_image.save(image_stream, format='JPEG')
-    
+
     # Get the binary data from the stream and encode it as base64
     image_data = image_stream.getvalue()
     base64_image = base64.b64encode(image_data).decode('utf-8')
-    
+
     return base64_image
 
 
@@ -91,13 +91,14 @@ class GPT4v():
             self.multiple_api_keys = True
         else:
             self.api_key = get_api_key(api_key_path)
-        
-        if not self.api_key:
-            print("API key not found.")
-            exit(1)
 
-        self.url = "https://api.openai.com/v1/chat/completions"
-        self.model_name = model_name
+        if not self.api_key:
+            self.api_key = "xxxxxxxxx"
+            # print("API key not found.")
+            # exit(1)
+
+        self.url = "http://localhost:8000/v1/chat/completions" # 改成实际服务的IP:端口
+        self.model_name = "/path/to/Qwen2.5-VL-72B-Instruct" # 改成 Qwen2.5-VL-72B-Instruct权重的实际路径
         self.use_encode = are_images_encoded
 
     def prepare_prompt(self, image_links: List = [], text_prompt: str = ""):
@@ -138,12 +139,12 @@ class GPT4v():
         }
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.api_key}"
+            #"Authorization": f"Bearer {self.api_key}"
         }
         response = requests.post(self.url, json=payload, headers=headers)
         #return response.text
         return self.extract_response(response)
-    
+
     def extract_response(self, response):
         response = response.json()
 
